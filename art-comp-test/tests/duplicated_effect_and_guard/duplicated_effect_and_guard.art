@@ -5,8 +5,8 @@ protocol MyProto {
 
 capsule Base {
     /* Ports */
-    service behavior port myPort : MyProto;
-    service behavior port p~ : MyProto;
+    behavior port myPort : MyProto;
+    behavior port p~ : MyProto;
     /* Parts */
     /* Connectors */
     connect p with myPort;

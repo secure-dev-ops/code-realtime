@@ -1,0 +1,39 @@
+protocol Proto {
+    out oe();
+};
+
+capsule Other {
+    service behavior port p0 : Proto [2];
+    statemachine {
+        state State1 {
+            entry
+            `
+                p0.oe().send();
+            `;
+        };
+        _Initial: initial  ->  State1;
+    };
+};
+
+capsule Base {
+    behavior port p1~ : Proto[2]; 
+    fixed part other : Other;   
+    connect other.p0 with p1;
+    statemachine { 
+        state State1 {  
+            entrypoint entryPoint_0;
+            oe: on p1.oe
+            `
+                Log::out << "received!" << Log::endl;
+            `;
+        };
+        _Initial: initial  ->  State1.entryPoint_0;
+    };
+};
+
+capsule Derived : Base {
+    behavior port redefine p1~ : Proto; // Redefined to multiplicity 1 triggers ART_0039
+    statemachine {
+    };
+};
+

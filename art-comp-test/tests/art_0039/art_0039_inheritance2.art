@@ -1,0 +1,6 @@
+capsule SubPinger : Pinger { 
+    service port redefine p1 : PROTO[6];
+    behavior port redefine px : PROTO[4]; 
+    statemachine {
+    };        
+};

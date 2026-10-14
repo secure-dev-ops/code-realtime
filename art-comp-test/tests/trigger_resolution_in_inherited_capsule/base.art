@@ -1,6 +1,6 @@
 capsule Base {
     /* Ports */
-    service port port1 : PROTO;
+    service behavior port port1 : PROTO;
     statemachine {
         state State;
         state State1;

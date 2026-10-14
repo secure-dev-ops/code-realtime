@@ -1,0 +1,23 @@
+capsule B [[rt::properties(rule_config="X0025,X0039")]] {
+    service publish behavior port unwired_port1 : PROTO; // ART_0025 (publish implies unwired and unwired ports must not be connected)
+    service subscribe behavior port unwired_port2~ : PROTO; // ART_0025 (subscribe implies unwired and unwired ports must not be connected)
+    connect unwired_port1 with unwired_port2; 
+    
+    part ping : Pinger, // ART_0025 (unwired_port1 is connected in capsule Top)                        
+    pong : Ponger; // ART_0025 (unwired_port2 is connected in capsule Top)
+    connect ping.unwired_port1 with pong.unwired_port2;
+
+    statemachine {
+        state State;
+        initial -> State;
+    };
+};
+
+capsule D : B {
+    /* Ports */
+    /* Parts */
+    /* Connectors */
+    /* State Machine */
+    statemachine {        
+    };
+};

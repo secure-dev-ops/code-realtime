@@ -29,7 +29,7 @@ Problems are also reported by means of icons in diagrams. Below are three states
 
 ![](images/diagram_diagnostics.png)
 
-A problem icon has a tooltip that shows the message of the problem. You can disable problem reporting in diagrams by means of a [configuration setting](settings.md#show-diagnostics) `code-rt.diagram.showDiagnostics`.
+A problem icon has a tooltip that shows the message of the problem. You can disable problem reporting in diagrams by means of a [configuration setting](settings.md#show-diagnostics-on-diagrams) `code-rt.diagram.showDiagnostics`.
 
 For a TC file, all properties it contains will be validated, and problems that are found during this validation are shown by underlining TC properties.
 
@@ -1417,6 +1417,17 @@ Two Quick Fixes are available for fixing the problem:
 As explained in [deep history](art-lang/index.md#deep-history), an entry or exit point without an outgoing transition behaves the same as a deep history pseudo state (`history*`). However, such implicit use of deep history is not recommended, and it's better to explicitly use the deep history pseudo state to make it clear that this is your intention. 
 
 If this problem is reported on an entry point, connect it to the deep history pseudo state on the inside. If this problem is reported on an exit point, change the incoming transition so it instead targets the deep history pseudo state.
+
+### ART_0042_connectorMultiplicityIssue
+| Severity | Reason | Quick Fixes
+|----------|:-------------|:-------------
+| Warning | The multiplicity specified for a connector is not valid | Remove Connector Multiplicity
+
+An explicitly defined [connector multiplicity](art-lang/index.md#connector-multiplicity) must not exceed the default connector multiplicity which is determined by the multiplicities of the ports and parts referenced by the connector ends. One or both of the connector ends, which cause the connector multiplicity to be invalid, are reported as related elements.
+
+An invalid connector multiplicity will be ignored, and the default connector multiplicity will be used instead.
+
+A Quick Fix is available that will fix the problem by removing the connector multiplicity, so the connector gets its default multiplicity.
 
 ## Code Generation Validation Rules
 Some problems in an Art file cannot be detected until it's translated to C++ code. The code generator implements validation rules for detecting and reporting such problems. 

@@ -1,0 +1,33 @@
+protocol P {
+    out e();    
+};
+capsule Top [[rt::properties(rule_config="X0039")]] {   
+    behavior port p1 : P[4];
+    behavior port p2~ : P[4];
+    c: connect p1 with p2 [6]; // ART_0042
+
+    behavior port pd1 : P[9];
+    behavior port pd2~ : P[4]; 
+    statemachine {
+        initial -> S
+        `
+            p1.e().send();
+        `;
+        state S {                        
+            t1: on p2.e
+            `
+                Log::out << "received" << Log::endl;
+            `;        
+        };        
+    };
+};
+
+capsule D : Top {      
+    behavior port redefine p1 : P[7];    
+    redefine c: connect p1 with p2 [3];    
+    
+    connect pd1 with pd2 [8]; // ART_0042
+    statemachine {
+        
+    };
+};

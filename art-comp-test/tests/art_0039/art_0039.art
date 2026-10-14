@@ -42,7 +42,7 @@ capsule Pinger {
     part inner2 : Inner2[4];  
     connect p1 with inner.p;    
 
-    behavior port px : PROTO[3]; 
+    behavior port px : PROTO[3];  
     connect px with inner2.p;
     behavior port px2 : PROTO[4];    
     connect px2 with inner2.p;

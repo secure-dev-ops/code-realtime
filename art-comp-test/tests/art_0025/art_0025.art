@@ -7,7 +7,7 @@ capsule Top {
     part ping : Pinger, // ART_0025 (unwired_port1 is connected in capsule Top)                        
     pong : Ponger; // ART_0025 (unwired_port2 is connected in capsule Top)
 
-    part a : Another; // ART_0025 (behavior port p1 is connected on the inside)
+    part a : Another; // ART_0039 (missing connector in Top)
 
     connect ping.unwired_port1 with pong.unwired_port2;
     
@@ -32,7 +32,7 @@ capsule Top {
 capsule Pinger {
     service publish behavior port unwired_port1 : PROTO;
 
-    service port p2 : PROTO;
+    service port p2 : PROTO; // ART_0039 (missing connector in Pinger)
 
     statemachine {
         state State1;
@@ -50,7 +50,7 @@ capsule Ponger {
 };
 
 capsule Another {
-    service behavior port p1 : PROTO;      
+    service behavior port p1 : PROTO; // ART_0025 (unexpected connector for service behavior port)     
     part inner : Inner;
     connect p1 with inner.p;
 

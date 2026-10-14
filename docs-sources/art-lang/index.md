@@ -654,6 +654,14 @@ The connector between `p1` and `p2` goes between two ports on the same level whi
 
 A connector doesn't have a direction, so it doesn't matter in which order it connects the two ports. That is, connecting X with Y is equivalent to connecting Y with X.
 
+Connectors are typically unnamed, but you can give them names if you want to. Such a name can describe the communication that takes place over the connector. By convention connector names start with lowercase and use camelCase if the name consists of multiple words. For example:
+
+``` art
+internalCommunication: connect pIn with pOut;
+```
+
+Another reason for giving a connector a name is to allow it to be redefined or excluded in derived capsules; see [Capsule Inheritance](#capsule-inheritance).
+
 ### Local Binding
 A connector can connect two behavior ports on the same capsule (with opposite conjugations). At run-time this will lead to a **local binding** between these ports. This enables the capsule to send events to itself which sometimes can be useful. Here is an example:
 
@@ -672,6 +680,25 @@ One reason for a capsule to send events to itself could be to split a big and lo
 
 !!! example
     You can find a sample application that uses a local binding [here]({$vars.github.repo$}/tree/main/art-comp-test/tests/local_binding).
+
+### Connector Multiplicity
+A connector will at run-time yield one or many connections between port instances, allowing them to communicate. How many such connections that will be established is determined by the **multiplicity** of the connector. When no multiplicity is specified for a connector, it's the multiplicities of the ports and parts that are referenced by the connector ends that decide how many connections will be established. As an example, consider the connector below:
+
+``` art
+service port thePort : PROTO[4];
+part thePart : Cap[4];  
+connect thePort with thePart.p; 
+```
+
+Assuming that the multiplicity of the port `Cap::p` is 1, the connector will at run-time yield 4 connections so all 4 port instances of `thePort` and `Cap::p` become connected. Note that it's the lowest multiplicity for each connector end that decides the connector multiplicity. For example, if `Cap::p` instead has multiplicty 2, it means the second connector end references 4*2 = 8 port instances, while the first connector end still only references 4 port instances. In this case the connector multiplicity is 4, and half of the `Cap::p` port instances will become unbound at run-time. In most cases it's desirable to avoid unbound port instances and the validation rule [ART_0039_portPartMultiplicityMismatch](../validation.md#art_0039_portpartmultiplicitymismatch) reports a warning if it finds a connector for which this will happen.
+
+You can also specify the connector multiplicity explicitly in the definition of the connector. This allows to reduce the number of run-time connections to a value less than the default connector multiplicity. For example, to limit the number of run-time connections for the connector in the above example to 2, the connector can be defined like this:
+
+``` art
+connect thePort with thePart.p [2]; 
+```
+
+It's rarely needed to specify the connector multiplicity explicitly, but if it's done the specified multiplicity must always be lower than or equal to the default connector multiplicity as determined by the multiplicities of the ports and parts referenced by its connector ends. This is checked by the validation rule [ART_0042_connectorMultiplicityIssue](../validation.md#art_0042_connectormultiplicityissue).
 
 ## Part
 A capsule can be decomposed by means of parts (also called "capsule parts" to emphasize that they are parts of a capsule). A part is a container that at run-time may hold one or many capsule instances. The part has a multiplicity that specifies the maximum number of capsule instances it can contain at run-time, and it has a type which is another capsule. All capsule instances must either be of that specific capsule type, or of a capsule type that inherits from it.
@@ -1390,7 +1417,7 @@ We can also see an example of a state machine redefinition. The initial transiti
 
 ![](images/sm_redefinition.png)
 
-Note that to be able to redefine the initial transition of `B` it is necessary to give it a name (so that it can be referenced as redefined from `D`). This is yet another reason why it's good practise to give names to transitions, even if it's not mandated. But, of course, if you want to prevent anyone from creating a derived capsule with a state machine that redefines a certain transition, you can accomplish that by not giving a name to that transition. In effect, an unnamed transition is **final**, i.e. cannot be overridden or excluded.
+Note that to be able to redefine the initial transition of `B` it is necessary to give it a name (so that it can be referenced as redefined from `D`). This is yet another reason why it's good practise to give names to transitions, even if it's not mandated. But, of course, if you want to prevent anyone from creating a derived capsule with a state machine that redefines a certain transition, you can accomplish that by not giving a name to that transition. In effect, an unnamed transition is **final**, i.e. cannot be redefined or excluded.
 
 !!! note
     If the source and/or target state of a transition is excluded in an inherited capsule state machine, then that transition is implicitly excluded too. It's not necessary to exclude such a transition explicitly using the `exclude` keyword, even if it's of course allowed to do so.
@@ -1409,7 +1436,7 @@ The rule that a capsule state machine must have exactly one initial transition a
     * [Excluding a transition]({$vars.github.repo$}/tree/main/art-comp-test/tests/choice_guard_exclude)
     * [Implicitly excluded transition]({$vars.github.repo$}/tree/main/art-comp-test/tests/choice_transition_implicit_exclude)
 
-Capsule inheritance also has a third dimension, which relates to its structure. [Parts](#part) and [ports](#port) defined in the base capsule are inherited by the derived capsule. Just like for states and transitions, it's possible to redefine or exclude a part or a port. A redefining port can change the type (i.e. [protocol](#protocol-and-event)), [multiplicity](#port-multiplicity) and the [notification property](#notifying-port) of the redefined port. A redefining part can change the type, multiplicity and kind (fixed, optional or plugin) of the redefined part. 
+Capsule inheritance also has a third dimension, which relates to its structure. [Parts](#part), [ports](#port) and [connectors](#connector) defined in the base capsule are inherited by the derived capsule. Just like for states and transitions, it's possible to redefine or exclude a part, a port or a connector. A redefining port can change the type (i.e. [protocol](#protocol-and-event)), [multiplicity](#port-multiplicity) and the [notification property](#notifying-port) of the redefined port. A redefining part can change the type, multiplicity and kind (fixed, optional or plugin) of the redefined part. A redefining connector can change the [multiplicity](#connector-multiplicity) of the redefined connector.
 
 Below is an example of a capsule `DPPI` that inherits from another capsule `BPPI`. The port `port1` and the part `part1` is redefined, while the port `port2` and part `part2` are excluded.
 
@@ -1437,7 +1464,7 @@ capsule DPPI : BPPI {
 ```
 ![](images/port_part_redef.png)
 
-Redefined and excluded elements are also shown in class diagrams. Below is the class diagram for the capsules in the above example.
+Redefined and excluded ports and parts are also shown in class diagrams. Below is the class diagram for the capsules in the above example.
 
 ![](images/class_diagram_redefinitions.png)
 
