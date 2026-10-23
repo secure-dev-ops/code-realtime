@@ -2,6 +2,9 @@ The Art Exporter translates a UML-RT model into files that can be opened in {$pr
 
 * UML-RT elements that have a corresponding representation in the [Art language](../art-lang/index.md) are translated to Art files. There is one Art element in each such file. For example, a UML-RT capsule is translated to an Art capsule and a UML-RT protocol is translated to an Art protocol.
 * Other UML-RT elements are translated to C++ source files. There are usually two C++ files generated for each model element, one `.cpp` file and one `.h` file. For example, a UML-RT class is translated to a C++ class with declarations in a `.h` file and implementations in a `.cpp` file.
+
+![](images/art-exporter-input-output.png)
+
 * A TC file from {$rtist.name$} is translated into a corresponding TC file for {$product.name$}. 
 * Layout information for {$rtist.name$} diagrams is translated into layout JSON files (if the `Export Diagrams` option is set).
 

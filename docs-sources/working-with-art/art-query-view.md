@@ -11,7 +11,7 @@ To run a query, right-click in an Art file where an Art element is defined and p
 
 Note that for some kinds of Art elements there may not be any applicable queries, and in that case the **Art Query** command will do nothing. See [Queries](#queries) for a list of available queries and what Art elements each query can be run on.
 
-The result of running a query is shown in the Art Query view either as a flat list or as a hierarchical tree. Click on an Art element to navigate to its definition in an Art file. Here is an example of running the [Service Ports](#service-ports) query which lists found Art elements in a flat list.
+The result of running a query is shown in the Art Query view either as a flat list or as a hierarchical tree. Click on an Art element to navigate to its definition in an Art file. Here is an example of running the [Service Ports](#service-ports) query which lists the service ports of a capsule in a flat list.
 
 ![](images/query-flat-list.png)
 
@@ -23,14 +23,19 @@ The following buttons are available in the Art Query view toolbar:
 * **Documentation** Shows documentation about the current query in a web browser.
 * **Collapse All** This button is enabled if the query result is a hierarchical tree, and will then collapse the tree so only the root elements are shown.
 
-You can also invoke the **Art Query** command from diagrams. Select the symbol or line that represents the Art element you want to run a query on and then press ++ctrl+space++ to open the diagram context menu. If there is at least one query that is applicable for the Art element, the **Art Query** command will be available.
+You can also invoke the **Art Query** command from diagrams. Select the symbol or line that represents the Art element you want to run a query on and then press ++ctrl+space++ to open the diagram context menu. If there is at least one query that is applicable for the selected Art element, the **Art Query** command will be available.
 
 ![](images/art-query-from-diagrams.png)
 
-## Cyclic Query Results
-Queries that result in a hierarchical tree may contain cycles. This happens if a child Art element is the same as one of its direct or indirect parents. The Art Query view will detect such cycles by appending the string "(CYCLIC CHILDREN)" after the description of the element whose children form the cycle. You can see the cyclic children in the query result tree by invoking the context menu command **Show Cyclic Children**.
+Most queries give the same result regardless if they are invoked from the Art file or from a diagram. However, when a query is invoked from a diagram it gets the Art element that owns the diagram as additional context. Some queries may use this context to provide a more accurate result, for example the [Outgoing Transition Paths](#outgoing-transition-paths) query. 
 
-For example, the query [Capsule Parts](#capsule-parts) will produce a cyclic query result if a capsule directly or indirectly contains an optional part that is typed by the capsule itself. In the picture below this is the case for the `SubSystem` capsule which is the type of the `subSystem` part which is an indirect parent of the `parent` part. The command **Show Cyclic Children** can be used on the `parent` part to navigate to the `subSystem` part.
+## Showing Query Result Elements in a State Diagram
+If an element in a query result belongs to a state machine you can show the element in the state diagram of that state machine by means of a context menu command **Show in State Diagram**. For some queries this can be more useful than navigating to the Art file where the element is defined. One example is the [Outgoing Transition Paths](#outgoing-transition-paths) query. By invoking the **Show in State Diagram** command on each element in a transition path you can follow it graphically in the state diagram.
+
+## Cyclic Query Results
+Queries that result in a hierarchical tree may contain cycles. This happens if a child Art element is the same as one of its direct or indirect parents, including the element on which the query was invoked. The Art Query view will detect such cycles by appending the string "(CYCLIC CHILDREN)" after the description of the element whose children form the cycle. You can see the cyclic children in the query result tree by invoking the context menu command **Show Cyclic Children**.
+
+For example, the query [Capsule Parts](#capsule-parts) will produce a cyclic query result if a capsule directly or indirectly contains an optional part that is typed by the capsule itself. In the picture below this is the case for the `SubSystem` capsule which is the type of the `subSystem` part which is an indirect parent of the `parent` part. The command **Show Cyclic Children** can be used on the `parent` part to navigate to the `subSystem` part. 
 
 ![](images/cyclic-query-result.png)
 
@@ -48,6 +53,7 @@ The table below lists all queries that are available. Each query is described in
 | [Outgoing Events on Service Ports](#outgoing-events-on-service-ports) | Capsule | Finds all events a capsule can send on its service ports
 | [Redefined Elements](#redefined-elements) | State, Transition, Part, Port or Event | List the elements which are redefined by an element
 | [Service Ports](#service-ports) | Capsule | Finds all service ports of a capsule
+| [Outgoing Transition Paths](#outgoing-transition-paths) | State, Choice, Junction, Entry Point, Exit Point or Transition | Finds all transition paths that begin at the selected element
 
 ### Capsule Parts
 This query traverses the composite structure of a capsule and collects all capsule parts it contains. The query result is a tree where the root elements are the parts which are directly owned by the capsule. You can expand each capsule part in the tree to further explore the nested parts which are indirectly owned by the context capsule. 
@@ -88,3 +94,13 @@ This query finds all service ports of a capsule. This includes those that are lo
 
 Service ports constitute the externally visible communication interface for a capsule, and together they define which events can be sent to the capsule, and which events the capsule can send out for other capsules to receive. To list those events use the queries [Incoming Events on Service Ports](#incoming-events-on-service-ports) or [Outgoing Events on Service Ports](#outgoing-events-on-service-ports).
 
+### Outgoing Transition Paths
+This query can be used for traversing paths of transitions in a state machine. The starting point for the traversal is a state, pseudo state or transition. The query traverses all transition paths that begin at the selected element until a state is reached. For example, if the query is invoked on a state, the root elements in the query result are the triggered transitions that leave that state. Below each such transition are the pseudo states and non-triggered transitions that also will execute, because they are part of the same compound transition. At the end of each transition path is the state that will become active when the compound transition has run to completion. 
+
+In addition to a starting state, transition paths may also branch off at [choices, junctions](../art-lang/index.md#choice-and-junction) and [entry/exit points](../art-lang/index.md#hierarchical-state-machine). 
+
+If you invoke the query from a selected element in a state diagram it will use the element that owns the diagram as "redefinition context". This makes it possible to express the difference between selecting an element in a base capsule, or in the derived capsule to which the state diagram belongs. For example, invoking the query on the inherited state `S` in this state machine
+
+![](images/outgoing-transition-paths.png)
+
+will find two outgoing transitions (one inherited and one locally defined). However, if you would invoke the query on the same state but from the state diagram of the base capsule, it would only find one outgoing transition (the one defined in the base capsule).

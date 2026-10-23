@@ -12,12 +12,47 @@ When you decide to make a change in the model to be migrated (for example to add
 
 You can write a script (e.g. a Bash script) which can make such updates after the Art Exporter has run. Such a post migration script acts like a customization of the Art Exporter, and can also be useful for working around bugs or limitations. By applying the changes with a script rather than doing them manually, you can easily repeat the migration multiple times, something that is often needed during a migration project that can last several weeks for big models.
 
-The sections below cover some known limitations of the Art Exporter which currently must be handled by a post migration script.
+![](images/post-migration-script.png)
+
+In general there are two categories of migration problems which a post migration script may need to handle:
+
+1) Differences in how {$product.name$} and {$rtist.name$} work, typically differences in how the code is generated.
+   
+2) Limitations (or bugs) in the Art Exporter.
+
+The sections below cover all known scenarios which currently must be handled by a post migration script.
+
 
 ### Updating Names in Code Snippets
 As explained in [Capsule Class Name](#capsule-class-name) there is a difference between {$rtist.name$} and {$product.name$} in how capsule classes and capsule type descriptors are named. The Art Exporter tries to automatically update such references in code snippets. When it's able to detect and update such a name it will print a [warning](#art-exporter-warnings). It's strongly recommended that you review these warnings to confirm that the update is correct.
 
 In some cases, however, the Art Exporter will fail to detect these names, and therefore not update them. This can for example happen if they are enclosed in conditional compilation blocks. If you get compilation errors caused by names that were not updated correctly, it's recommended to update them using a [post migration script](#post-migration-script) that can accurately detect and update the name.
+
+### Removal of Unnecessary Casts
+There is a difference in how {$product.name$} and {$rtist.name$} generate code for transitions of a state machine. The so called chain functions (corresponding to non-triggered transitions) are in {$product.name$} generated to virtual member functions, while in {$rtist.name$} they become non-virtual member functions. The reason for this difference is to avoid code duplication. In {$rtist.name$} a single transition code snippet will sometimes be generated into multiple C++ files, but this does not happen in {$product.name$}. The virtual chain functions make it possible to override them, if a non-triggered transition is redefined, or to call an inherited chain function, if a non-triggered transition is inherited.
+
+In {$rtist.name$} the type of the `rtdata` parameter for a chain function is sometimes set to `const void*` even if the event that triggers it has a specific data type. This for example happens when an inherited non-triggered transition, defined in a base capsule, is part of a compound transition that starts with a triggered transition defined in a derived capsule. Code for such transitions in {$rtist.name$} therefore had to use casts to convert `rtdata` to a typed value. For example:
+
+``` cpp
+float f = *static_cast<float*>(const_cast<void*>(rtdata));
+```
+
+Such casts are unnecessary, and may cause compilation errors, in {$product.name$}, where `rtdata` already is typed by the event data type. A post migration script should remove such casts.
+
+### Missing Forward Declarations of Type Descriptors
+In {$rtist.name$} all types are present in generated files, and their type descriptors are present in the same files. However, in {$product.name$} many types are instead regular C++ source files, and only their type descriptors are present in generated files. Because of this difference it's sometimes necessary to forward declare type descriptors if they are used from another source file, since generated files cannot be included from source files.
+
+Note that type descriptors for nested types in {$rtist.name$} also become nested, while in {$product.name$} they get a "flattened" name instead. For example, a type descriptor for a nested type `A::B` becomes `A::RTType_B` in {$rtist.name$}, but `RTType_A_B` in {$product.name$}. Forward declarations for the type descriptors must be generated accordingly.
+
+### Conditional Compilation Macros Used in Code Snippets
+The Art Exporter updates the Implementation Preface code snippet for a capsule with include directives of type descriptor files, corresponding to the "implementation" dependencies defined for the capsule in {$rtist.name$}. They are placed at the very beginning of that code snippet, before any user-defined code. However, if that user defined code is a conditional compilation macro, used for only compiling the capsule code on a certain platform, then the code inserted by the Art Exporter will anyway be compiled on all platforms. In this case, a post migration script has to move the include directives so they come after the conditional compilation macro instead.
+
+``` cpp
+// Art Exporter places include directives here...
+#if (defined (TARGET_LINUX))
+// ...but they should be placed here, to avoid that they cause problems when compiling for other platforms
+#endif
+```
 
 ## Capsule Class Name
 In {$rtist.name$} the C++ class that is generated from a capsule has the suffix `_Actor` appended to its name. {$product.name$} does not add this suffix in order to make code snippets more readable. To avoid a name clash with the type descriptor for the capsule (which in {$rtist.name$} has the same name as the capsule), {$product.name$} adds the prefix `RTType_` to its name. This is consistent with the prefix used for all other type descriptors.
