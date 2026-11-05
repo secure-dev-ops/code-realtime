@@ -1,0 +1,21 @@
+capsule CE :CD {
+[[rt::decl]]
+`
+    virtual void unexpectedMessage() override;
+    private:
+        int count = 0;
+`
+[[rt::impl]]
+`
+    void CE::unexpectedMessage() {
+        count++;        
+        if (count == 2) {
+            // Expect 2 unhandled messages
+            PASS();
+        }
+    }
+`
+
+    statemachine {
+    };
+};

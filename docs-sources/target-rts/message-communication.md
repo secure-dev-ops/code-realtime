@@ -54,7 +54,7 @@ protocol Proto {
 };
 ```
 
-There are four important rules to remember when using synchronous communication:
+There are five important rules to remember when using synchronous communication:
 
 1. Unless the sender performs an invoke where the reply is implicitly made, the receiver must call the `reply()` function to reply to the sender. This has to be done while the receiver still is in the triggered transition (more precisely, it must be done before control comes back to the TargetRTS and the receiver state machine enters a new state). You can pass a return data with the reply message, which will become available to the sender.
    
@@ -64,6 +64,8 @@ There are four important rules to remember when using synchronous communication:
 
 4. It is not allowed to use synchronous communication in a way that leads to cycles. For example, if capsule A invokes capsule B which in turn tries to invoke capsule A, the
 last invocation which introduces the cycle will fail with an error message at run-time.
+
+5. When the sender performs an invoke the receiver must be waiting in a state. If the invoke takes place when the receiver has not yet executed its initial transition, the TargetRTS will attempt to defer it (see [Unhandled Messages](#unhandled-messages)). This will fail because it's not allowed to defer an event that is invoked.
 
 Let's explore what happens internally in the TargetRTS when a sender invokes an event with an `int` parameter and the receiver replies with an event also with an `int` parameter:
 

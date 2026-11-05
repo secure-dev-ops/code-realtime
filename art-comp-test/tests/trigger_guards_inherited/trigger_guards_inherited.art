@@ -1,0 +1,22 @@
+protocol Proto {
+    in i1();
+    out o1();
+};
+
+capsule Top {
+    behavior port proto~ : Proto;
+    behavior port proto2~ : P2;
+    fixed part capsule1 : CE;
+    connect proto with capsule1.p;
+    connect proto2 with capsule1.p2;
+    statemachine {
+        state State1 {
+            entry
+            `
+                proto.i1().send();
+                proto2.e().send();
+            `;
+        };
+        _Initial: initial  ->  State1;
+    };
+};

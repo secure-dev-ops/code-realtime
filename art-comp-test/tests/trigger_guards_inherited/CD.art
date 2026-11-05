@@ -1,0 +1,20 @@
+capsule CD :CB {
+    statemachine {
+        state redefine State1 {
+            exitpoint exitPoint_0;
+            entrypoint entryPoint_0_1;
+            state redefine State1 {
+                entry
+                `
+                    Log::out << "Wait for trigger" << Log::endl;
+                `;
+            };
+            state redefine State2 {
+                entry
+                `
+                    FAIL("Should not leave State1 since the inherited trigger guard is false");
+                `;
+            };
+        };
+    };
+};

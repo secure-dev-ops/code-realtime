@@ -1,0 +1,38 @@
+protocol P2 {
+    in e();
+};
+
+capsule CB {
+    service behavior port p : Proto;
+    service behavior port p2 : P2;
+    statemachine {
+        state State1 {
+            entrypoint entryPoint_0;
+            state State1 {
+                entrypoint entryPoint_0;
+                exitpoint exitPoint_0;
+            };
+            state State2 {
+                entrypoint entryPoint_0;
+                state Nested;
+                t1: entryPoint_0 -> Nested;
+            };
+            state State3;
+            _Initial: entryPoint_0 -> State1.entryPoint_0;
+            t1: State1.exitPoint_0 -> State2.entryPoint_0 on p.i1[ `
+                return (false); // Prevent the transition from triggering
+            `] when 
+            `
+                return true;
+            `;
+            State1 -> State3 on p2.e[ `
+                bool b = false;
+                return b;
+            `]
+            `
+                FAIL("Should not leave State1 since the trigger guard is false");
+            `;
+        };
+        _Initial: initial  ->  State1.entryPoint_0;
+    };
+};

@@ -45,7 +45,7 @@ In {$rtist.name$} all types are present in generated files, and their type descr
 Note that type descriptors for nested types in {$rtist.name$} also become nested, while in {$product.name$} they get a "flattened" name instead. For example, a type descriptor for a nested type `A::B` becomes `A::RTType_B` in {$rtist.name$}, but `RTType_A_B` in {$product.name$}. Forward declarations for the type descriptors must be generated accordingly.
 
 ### Conditional Compilation Macros Used in Code Snippets
-The Art Exporter updates the Implementation Preface code snippet for a capsule with include directives of type descriptor files, corresponding to the "implementation" dependencies defined for the capsule in {$rtist.name$}. They are placed at the very beginning of that code snippet, before any user-defined code. However, if that user defined code is a conditional compilation macro, used for only compiling the capsule code on a certain platform, then the code inserted by the Art Exporter will anyway be compiled on all platforms. In this case, a post migration script has to move the include directives so they come after the conditional compilation macro instead.
+The Art Exporter updates the "Implementation Preface" code snippet for a capsule with include directives of type descriptor files, corresponding to the "implementation" dependencies defined for the capsule in {$rtist.name$}. They are placed at the very beginning of that code snippet, before any user-defined code. However, if that user defined code is a conditional compilation macro, used for only compiling the capsule code on a certain platform, then the code inserted by the Art Exporter will anyway be compiled on all platforms. In this case, a post migration script has to move the include directives so they come after the conditional compilation macro instead.
 
 ``` cpp
 // Art Exporter places include directives here...
@@ -53,6 +53,12 @@ The Art Exporter updates the Implementation Preface code snippet for a capsule w
 // ...but they should be placed here, to avoid that they cause problems when compiling for other platforms
 #endif
 ```
+
+### Combined Use of Local and Inherited Trigger Guards
+In {$rtist.name$} it's possible to add a local trigger guard for the trigger of a transition that is inherited and has a trigger guard in the base capsule too. The meaning of this is that both the local and the inherited trigger guard must evaluate to `true` for the trigger to be enabled so the transition can be triggered. In {$product.name$}, however, transition triggers are always locally defined. If a transition trigger is inherited the Art Exporter generates a local trigger guard that uses the `CALLSUPER` macro for invoking the inherited trigger guard function. If the Art Exporter detects that there is both a local and an inherited trigger guard, or multiple inherited trigger guards, it will print a warning and **only** invoke one of the trigger guards (the local one, or the one defined in the closest base capsule). A post migration script needs to update such guards to include also the other trigger guards. In many cases this can be done by simply returning the expression `B && L` where `B` is the inherited trigger guard and `L` is the local trigger guard. 
+
+Note that at every level in the capsule inheritance hierarchy {$rtist.name$} allows to add a local trigger guard. This means that for the general case the trigger guard expression becomes `B1 && B2 && ... && Bn && L` where `B1` is the trigger guard for the most general base capsule, `Bn` is the trigger guard for the direct base capsule and `L` is the local trigger guard.
+
 
 ## Capsule Class Name
 In {$rtist.name$} the C++ class that is generated from a capsule has the suffix `_Actor` appended to its name. {$product.name$} does not add this suffix in order to make code snippets more readable. To avoid a name clash with the type descriptor for the capsule (which in {$rtist.name$} has the same name as the capsule), {$product.name$} adds the prefix `RTType_` to its name. This is consistent with the prefix used for all other type descriptors.
