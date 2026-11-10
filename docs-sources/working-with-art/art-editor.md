@@ -68,6 +68,18 @@ Contrary to Art, in C++ it's sometimes possible to navigate to multiple definiti
 
 If you prefer to directly navigate to the first definition, and not show the "peek" window, you can set the setting `editor.gotoLocation.multipleDefinitions` to `goto` instead of `peek`.
 
+## Hover Tooltips
+If you rest your cursor on an Art element a tooltip with some information about the element will appear. For definitions and references put the cursor on the name to see what kind of definition it is. If there is a [block comment](../art-lang/index.md#comments) that describes the definition, it is shown in the tooltip.
+
+![](images/hover-tooltip.png)
+
+For code snippets, the tooltip shows what kind of code it contains (effect, guard etc). It also provides an **Open C++** link for [navigating](../building/index.md#navigation-between-art-and-generated-c) to the code snippet in the generated code.
+
+### Use in Code Snippets
+Hover tooltips on names in C++ code snippets are provided by the C++ language server that is installed. This for example allows to see information about a function that is called, without first opening the generated code. Note that this feature requires that C++ code has been generated from the Art file. Make sure you have set a TC as active so generated code is available.
+
+![](images/cpp-hover-tooltip.png)
+
 ## Renaming Elements
 To rename an Art element place the cursor on the element's name and press ++"F2"++ (or invoke the command **Rename Symbol** from the context menu). This performs a "rename refactoring" that updates all references to the renamed element too.
 

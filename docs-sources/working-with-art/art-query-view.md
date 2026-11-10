@@ -29,8 +29,10 @@ You can also invoke the **Art Query** command from diagrams. Select the symbol o
 
 Most queries give the same result regardless if they are invoked from the Art file or from a diagram. However, when a query is invoked from a diagram it gets the Art element that owns the diagram as additional context. Some queries may use this context to provide a more accurate result, for example the [Outgoing Transition Paths](#outgoing-transition-paths) query. 
 
-## Showing Query Result Elements in a State Diagram
+## Showing Query Result Elements in a Diagram
 If an element in a query result belongs to a state machine you can show the element in the state diagram of that state machine by means of a context menu command **Show in State Diagram**. For some queries this can be more useful than navigating to the Art file where the element is defined. One example is the [Outgoing Transition Paths](#outgoing-transition-paths) query. By invoking the **Show in State Diagram** command on each element in a transition path you can follow it graphically in the state diagram.
+
+If the query result element is a [port](../art-lang/index.md#port), [part](../art-lang/index.md#part) or [connector](../art-lang/index.md#connector) you can show it in a structure diagram by means of a context menu command **Show in Structure Diagram**. For some queries this can be more useful than navigating to the Art file where the element is defined. One example is the [Connected Ports](#connected-ports) query. By invoking the **Show in Structure Diagram** command on each port in a connector path you can follow it graphically in the structure diagram.
 
 ## Cyclic Query Results
 Queries that result in a hierarchical tree may contain cycles. This happens if a child Art element is the same as one of its direct or indirect parents, including the element on which the query was invoked. The Art Query view will detect such cycles by appending the string "(CYCLIC CHILDREN)" after the description of the element whose children form the cycle. You can see the cyclic children in the query result tree by invoking the context menu command **Show Cyclic Children**.
@@ -54,6 +56,7 @@ The table below lists all queries that are available. Each query is described in
 | [Redefined Elements](#redefined-elements) | State, Transition, Part, Port or Event | List the elements which are redefined by an element
 | [Service Ports](#service-ports) | Capsule | Finds all service ports of a capsule
 | [Outgoing Transition Paths](#outgoing-transition-paths) | State, Choice, Junction, Entry Point, Exit Point or Transition | Finds all transition paths that begin at the selected element
+| [Connected Ports](#connected-ports) | Port | Finds what other ports a port is connected to in a capsule
 
 ### Capsule Parts
 This query traverses the composite structure of a capsule and collects all capsule parts it contains. The query result is a tree where the root elements are the parts which are directly owned by the capsule. You can expand each capsule part in the tree to further explore the nested parts which are indirectly owned by the context capsule. 
@@ -104,3 +107,16 @@ If you invoke the query from a selected element in a state diagram it will use t
 ![](images/outgoing-transition-paths.png)
 
 will find two outgoing transitions (one inherited and one locally defined). However, if you would invoke the query on the same state but from the state diagram of the base capsule, it would only find one outgoing transition (the one defined in the base capsule).
+
+### Connected Ports
+This query traverses the network of connectors in a capsule, starting at a selected port, to find out which other ports it is connected to. Each connector path ends with a non-service behavior port. 
+
+One specific usecase for this query is to understand where an event that you send on a port may be received. Run the query on the port on which the event is sent, and then fully expand the query result to find the leaf nodes that represent the possible receiver ports. Ports that are traversed to reach the receiver ports are relay ports, and do not exist in the application at runtime.
+
+For example, let's assume you send an event on a port `p3` with multiplicity 3 (see the picture below). If you don't specify a port index, the following ports will receive the event: `proto1_2`, `portX` and `p2`. However, the query result shows there is a cycle in the third connector path which should be fixed for the event to be correctly received on `p2`. The result of running this query should never be [cyclic](#cyclic-query-results) in a correct application.
+
+![](images/connected-ports-query.png)
+
+For each port in the query result you can see if it is a service port on a part, or not. Each port in a connector path is also assigned a numeric level which specify the number of parts that were traversed to reach the port. A positive level means traversal of connectors in the "outwards" direction, and a negative level means traversal in the "inwards" direction. Ports found at the same level in the capsule's composite structure as the selected port have no level shown. 
+
+If you invoke the query from a selected port in a structure diagram you can use the context menu command **Show in Structure Diagram** on each port in the query result for following a path of connectors visually in the diagram.

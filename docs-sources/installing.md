@@ -4,6 +4,10 @@
 !!! note 
     Before you install {$product.name$} you should check the [system requirements](#system-requirements).
 
+!!! tip inline end "Recommendation"
+
+    Consider using a [portable mode](#portable-mode-installation) installation of your IDE with {$product.name$} to avoid the risk that multiple installations of {$product.name$} interfere with each other.
+
 The latest version of {$product.name$} is available on the [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=secure-dev-ops.code-realtime-ce) and on the [Open VSX Registry](https://open-vsx.org/extension/secure-dev-ops/code-realtime-ce). To install that version into your IDE follow these steps:
 
 1) Click "Extensions" in the activity bar to open the Extensions view.
@@ -68,6 +72,7 @@ You can also see the version and the exact date of the installed {$product.name$
 
 ## Portable Mode Installation
 You can install multiple versions of {$product.name$} by using the portable mode of Visual Studio Code. See [Portable Mode](https://code.visualstudio.com/docs/editor/portable) for how to install Visual Studio Code in portable mode, which will allow you to install a version of {$product.name$} that won't affect other Visual Studio Code installations on the machine. Portable mode also allows to move or copy an installation from one machine to another, which makes it useful in scenarios where installs should be centralized in an organization.
+
 
 ## Post-Installation Configuration
 After a successful installation you need to perform a few configuration steps before you can start to use {$product.name$}.
