@@ -1,0 +1,5 @@
+let tc = TCF.define(TCF.ART_TO_CPP);
+tc.prerequisites = [ '${ws:TestUtils}/testlib.tcjs' ];
+tc.topCapsule = 'Top';
+tc.targetFolder = 'inherited_trigger_guard_target';
+tc.guardExpressions = false;

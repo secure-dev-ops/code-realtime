@@ -1,0 +1,47 @@
+protocol Events {
+    in inE(`int`);
+};
+
+capsule B {
+    service behavior port p : Events;
+    statemachine {
+        state State1;
+        state Bad {
+            entry
+            `
+                FAIL("Unexpected state Bad is entered");
+            `;
+        };
+        state Good {
+            entry
+            `
+                PASS();
+            `;
+        };
+        initial -> State1;
+        t1: State1 -> Bad on p.inE [`
+            return *rtdata < 3;
+        `];
+        t2: State1 -> Good on p.inE [`
+            return *rtdata == 4;
+        `];
+    };
+};
+capsule D : B {
+    statemachine {
+    };
+};
+capsule Top {
+    behavior port pb~ : Events;
+    fixed part d : D;
+    connect pb with d.p;
+    statemachine {
+        state State1 {
+            entry
+            `
+                pb.inE(4).send();
+            `;
+        };
+        initial -> State1;
+    };
+};
