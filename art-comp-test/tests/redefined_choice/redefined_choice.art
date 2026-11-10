@@ -1,0 +1,167 @@
+protocol P {
+    in e1();
+    in error();
+};
+
+capsule B {
+    behavior port p1 : P;
+    behavior port p~ : P;
+    behavior port t : Timing;
+    connect p with p1;
+    statemachine {
+        state TOP {
+            entrypoint ep_top;
+            state Offline;
+            state Startup {
+                entrypoint ep_startup;
+                choice choice_startup;
+                junction j0;
+                state E {
+                    entry
+                    `
+                        FAIL("Else alternative for choice_startup was executed");
+                    `;
+                };
+                state StartupHAL {
+                    entrypoint ep_hal;
+                    exitpoint exp_hal;
+                    choice choice_hal1;
+                    choice choice_hal2;
+                    junction j1;
+                    junction j2;
+                    state ErrorHAL {
+                        entry
+                        `
+                            FAIL("Else alternative for choice inside state StartupHAL was executed");
+                        `;
+                    };
+                    ep_hal -> choice_hal1;
+                    choice_hal1 -> j1 when
+                    `
+                        return true;
+                    `
+                    ;
+                    choice_hal1 -> ErrorHAL;
+                    j1 -> choice_hal2;
+                    choice_hal2 -> j2 when
+                    `
+                        return true;
+                    `
+                    ;
+                    j2 -> exp_hal;
+                    choice_hal2 -> ErrorHAL;
+                };
+                state Connect2HAL {
+                    entrypoint ep_connect;
+                    state BoundHAL {
+                        entrypoint ep_bound;
+                        exitpoint exp_bound;
+                        entry
+                        `
+                            Log::out << "Enter state BoundHAL" << Log::endl;
+                        `;
+                        state E {
+                            entry
+                            `
+                                FAIL("Executed else alternative for choice inside BoundHAL");
+                            `;
+                        };
+                        state WaitForBound {
+                            entrypoint ep_wait;
+                            exitpoint exp_wait;
+                            choice choice_wait;
+                            junction j4;
+                            state E {
+                                entry
+                                `
+                                    FAIL("Executed else alternative for choice_wait inside WaitForBound");
+                                `;
+                            };
+                            ep_wait -> choice_wait
+                            `
+                                Log::out << "WaitForBound: ep_wait -> choice_wait" << Log::endl;
+                            `;
+                            choice_wait -> E;
+                            choice_wait -> j4 when
+                            `
+                                return true;
+                            `
+                            ;
+                            j4 -> exp_wait
+                            `
+                                Log::out << "WaitForBound: j4 -> exp_wait" << Log::endl;
+                            `;
+                        };
+                        choice choice_bound;
+                        junction j3;
+                        ep_bound -> choice_bound;
+                        choice_bound -> E;
+                        t1: choice_bound -> j3 when
+                        `
+                            return true;
+                        `
+                        ;
+                        j3 -> WaitForBound.ep_wait
+                        `
+                            Log::out << "BoundHAL: j3 -> WaitForBound.ep_wait" << Log::endl;
+                        `;
+                        isBound: WaitForBound.exp_wait -> E
+                        `
+                            Log::out << "BoundHAL: WaitForBound.exp_wait -> E" << Log::endl;
+                        `;
+                    };
+                    ep_connect -> BoundHAL.ep_bound;
+                };
+                ep_startup -> choice_startup;
+                choice_startup -> E;
+                t1: choice_startup -> j0 when
+                `
+                    return false;
+                `;
+                j0 -> StartupHAL.ep_hal
+                `
+                    Log::out << "Startup: j0 -> StartupHAL.ep_hal" << Log::endl;
+                `;
+                ty: StartupHAL.exp_hal -> Connect2HAL.ep_connect
+                `
+                    Log::out << "Startup: StartupHAL.exp_hal -> Connect2HAL.ep_connect" << Log::endl;
+                `;
+            };
+            ep_top -> Offline;
+            Offline -> Startup.ep_startup on p1.e1
+            `
+                Log::out << "TOP: Offline -> Startup.ep_startup" << Log::endl;
+            `;
+        };
+        initial -> TOP.ep_top
+        `
+            p.e1().send();
+        `;
+    };
+};
+capsule Top : B {
+    statemachine {
+        state redefine TOP {
+            state redefine Startup {
+                state redefine Connect2HAL {
+                    state SX {
+                        entrypoint ep_sx;
+                    };
+                    state redefine BoundHAL {
+                        redefine isBound : WaitForBound.exp_wait -> exp_bound;
+                    };
+                    BoundHAL.exp_bound -> SX.ep_sx
+                    `
+                        Log::out << "Connect2HAL: BoundHAL.exp_bound -> SX.ep_sx" << Log::endl;
+                        PASS();
+                    `;
+                };
+                redefine t1 : choice_startup -> j0 when
+                `
+                    return true;
+                `
+                ;
+            };
+        };
+    };
+};
