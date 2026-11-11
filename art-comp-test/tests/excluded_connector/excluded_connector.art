@@ -1,0 +1,48 @@
+protocol PROTO {
+    out o1();
+};
+
+capsule C {
+    service behavior port p~ : PROTO;
+    statemachine {
+        state State {
+            t1: on p.o1
+            `
+                Log::out << "Received in t1" << Log::endl;
+                FAIL("Signal o1 sent over excluded connector");
+            `;
+        };
+        initial -> State;
+    };
+};
+
+capsule Base {
+    behavior port pb : PROTO;
+    part thePart : C;
+    conn : connect thePart.p with pb;
+    statemachine {
+        state State, Error;
+        initial -> State
+        `
+            pb.o1().send();
+        `;
+    };
+};
+
+capsule Top
+[[rt::properties(
+    rule_config = "X0039"
+)]]
+: Base {
+    exclude conn;
+    behavior port pd~ : PROTO;
+    connect pb with pd;
+    statemachine {
+        state Final;
+        t2: State -> Final on pd.o1
+        `
+            Log::out << "Received in t2" << Log::endl;
+            PASS();
+        `;
+    };
+};
