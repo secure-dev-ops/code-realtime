@@ -1451,7 +1451,7 @@ If an event has a data parameter the type of this parameter must have a [type de
 
 For example, if the event parameter type is specified as `Data::NestedData`, the code generator will assume there is a type descriptor "typed value" struct with the name `RTTypedValue_Data_Nested`.
 
-You cannot directly use type modifiers (e.g. pointers) or template parameters in an event parameter type name. In those cases you first need to create a typedef or type alias of the type you want to use, and then use the name of that typedef or type alias as the event parameter type. 
+You cannot directly use type modifiers (e.g. pointers) or template parameters in an event parameter type name. In those cases you first need to create a typedef or type alias of the type you want to use, and then use the name of that typedef or type alias as the event parameter type. An exception is `void*` which is allowed for [sending a pointer to an object](target-rts/message-communication.md#sending-a-pointer-to-the-message-data).
 
 In some special cases it's not required for a user-defined event parameter type to have a type descriptor of its own. For example, if the user-defined type is a typedef or type alias of a primitive type, the type doesn't need to have its own type descriptor since the primitive type has one in the TargetRTS. In this case you need to use the `[[rt::no_descriptor]]` attribute to tell the Art Compiler that no type descriptor is necessary.
 

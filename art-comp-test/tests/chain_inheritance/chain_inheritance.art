@@ -25,8 +25,7 @@ capsule Subsystem {
             init: epw -> Enabled.entry_enabled;
             state Disabled {
                 entry `
-                    std::cout << "***PASS***\n";
-                    context()->abort();
+                    PASS();
                 `;
             };
             state Enabled {
