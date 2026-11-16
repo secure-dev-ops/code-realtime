@@ -130,6 +130,20 @@ Alternatively you can delete the layout JSON file from the Explorer view. In thi
 
 If you only want to discard layout information for some of the symbols or labels on a diagram, select them and press ++ctrl+space++ and then perform the command **Discard Manual Layout**. Layout information for the selected symbols or labels will then be deleted and they will go back to their default positions and sizes. This operation is undoable.
 
+### Layout Propagation for Inheritance
+When you open a state or structure diagram for a derived capsule, layout information from the corresponding base capsule diagram is not applied automatically. Each diagram has its own layout information, and it is not "inherited" just because the capsule inherits another capsule. The main reasons for this behavior are:
+
+* The derived capsule typically changes the inherited base capsule in some way, for example redefines or excludes some of its elements. It may also have its own local elements that will appear on the diagram. Because of these changes, the layout of the inherited diagram may not look good if automatically applied on the diagram of the derived capsule.
+* Modifying a base capsule in any way should not require to modify derived capsules that inherit from it. This principle applies also to diagram layouts. Some derived capsules may not be present in the workspace that contains the base capsule, and therefore cannot be automatically updated.
+
+However, when you work on a layout for a diagram of a derived capsule it's often useful to propagate the layout information from the base capsule as a first step in getting a good layout. You can do this by pressing ++ctrl+space++ and then perform the command **Apply Layout from Inherited Capsule**. Note that the command is only present if there is a base capsule, and the diagram of the derived capsule uses manual layout.
+
+If nothing is selected on the diagram, the command propagates layout information for all elements shown on the diagram. Otherwise, it only propagates layout information for the selected symbols, lines or labels.
+
+After applying layout information from the base capsule diagram you can modify it as required to make the diagram layout of the derived capsule look good.
+
+Note that the command propagates both layout settings and diagram settings (e.g. information about which symbols that are [collapsed or expanded](#collapsing-and-expanding-symbols)). The changes done by the command are not undoable, so it's advisable to save the diagram before invoking the command, so you can close the diagram without saving the changes if you don't like the resulting diagram layout.
+
 ### Maintaining Layout Information
 The JSON file that holds layout information for a diagram contains references to Art elements. Consider the example below:
 
