@@ -18,3 +18,13 @@ ac_output match4a: connector end|4|29:22
 
 ---
 Test validation rule `ART_0042_connectorMultiplicityIssue`.
+
+Model note for structure diagrams:
+- Capsule `D` redefines inherited connector `c` from `Top`.
+- The redefined connector and inherited connector ends should be resolved correctly in the structure model.
+
+Structure diagram rendering expectations for capsule `D`:
+- Redefined connectors should use the `-..-` line style (same style as redefined transitions).
+- Excluded connectors should use the `xxxx` line style (same style as excluded transitions).
+- The existing diagram setting `Show excluded elements` should control visibility of excluded connectors too.
+- Add a diagram setting `Show connector names` (default: off) to control whether connector names are shown in the structure diagram.
