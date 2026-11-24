@@ -326,7 +326,7 @@ Note that this is a "rename refactoring" and all references to the renamed eleme
 !!! note
     Creating and editing elements is supported in state and structure diagrams but not in class diagrams.
 
-To create a new element in a diagram use one of the **New ...** commands in the pop-up menu that appears when you press ++ctrl+space++. These commands are the same as appear when you use Content Assist in the Art text editor. Which commands that are available depends on what is currently selected in the diagram. If an element is selected in the diagram, a new element will be created inside that element. Otherwise the new element will be created as a top-level element (possible in state diagrams but not in structure diagrams).
+To create a new element in a diagram use one of the **New ...** commands in the pop-up menu that appears when you press ++ctrl+space++. These commands are the same as appear when you use [Content Assist](art-editor.md#content-assist) in the Art text editor. Which commands that are available depends on what is currently selected in the diagram. If an element is selected in the diagram, a new element will be created inside that element. Otherwise the new element will be created as a top-level element (possible in state diagrams but not in structure diagrams).
 
 To edit an existing element, select it in the diagram and use the Properties view for editing it. There are certain properties that are common for many elements, such as the [color](../art-lang/index.md#color) property, but most properties are specific for the element that is selected.
 
@@ -342,6 +342,8 @@ In a state diagram where nothing is selected, the **New ...** commands will crea
 If a state is selected you can create the following elements inside it (turning the state into a composite state, if it was not already composite).
 
 ![](images/create_elements_in_state.png)
+
+If the selected state is inherited it will be automatically redefined so the new element can be created inside it.
 
 To create a transition in a state diagram you first need to select the source state (or pseudo-state) and then the target state (or pseudo-state). Then press ++ctrl+space++ and perform either **New Triggered Transition** or **New Non-Triggered Transition** (depending on if the transition needs any triggers or not).
 

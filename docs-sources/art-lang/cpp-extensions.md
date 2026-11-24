@@ -468,3 +468,16 @@ The code mentioned above related to type descriptors, which the code generator g
 2. If the C++ type with the attribute is located in a C++ header file that is present in the workspace folder (see [C++ Source Files](../building/build-cpp-files.md)), the generated files get the same name as the C++ header file but prefixed with `RTType_`. For example, if your workspace folder contains a file `MyType.h` with a type that has a type descriptor attribute applied, two files `RTType_MyType.h` and `RTType_MyType.cpp` will be generated. Note that `RTType_MyType.h` will include the original header file `MyType.h` which means that if you need to use the type in a way that requires its type descriptor, you should include `RTType_MyType.h` rather than `MyType.h`.
 
 For an Art [class with state machine that has a type descriptor](#class-with-state-machine) the code related to its type descriptor will be placed in the same header and implementation files that are generated for the class with state machine.
+
+#### Conditional Compilation Macros
+If a type annotated with the `[[rt::auto_descriptor]]` or `[[rt::manual_descriptor]]` attributes is located inside conditional compilation macros, then the generated type descriptor code will be surrounded by the same conditional compilation macros. This ensures that type descriptor code is only compiled when the type itself is compiled. Below is an example:
+
+```cpp
+#if defined (SOME_PLATFORM)
+class [[rt::auto_descriptor]] PlatformSpecificClass {
+// ...
+};
+#endif
+```
+
+The `PlatformSpecificClass` will only be compiled when the `SOME_PLATFORM` macro is defined, and the type descriptor code that is generated for the class will therefore also use the same conditional compilation.

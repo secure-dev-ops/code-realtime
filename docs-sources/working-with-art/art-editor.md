@@ -24,11 +24,13 @@ This feature, which also is known as IntelliSense or Code Completion, helps you 
 
 ![](images/content-assist.png)
 
-* **Code Templates** are complete Art elements, for example a capsule, protocol or state. The inserted code template often has variables that you should replace as you find appropriate. For example, the code template for a capsule contains one variable for the capsule name and another for the name of the state which its state machine contains. Press ++tab++ to move forward from one variable to the next and if needed ++shift+tab++ to move backwards to a previous variable. Note that the same variable may occur in multiple places, like the `State` variable for the capsule code template which occurs both in the state definition and as a state reference in the initial transition. All occurrences of a variable are updated simultaneously when you replace the variable with a string.
+* **Code Templates** (also known as "snippets") are complete Art elements, for example a capsule, protocol or state. The inserted code template often has placeholders that you should replace as you find appropriate. For example, the code template for a capsule contains one placeholder for the capsule name and another for the name of the state which its state machine contains. Press ++tab++ to move forward from one placeholder to the next and if needed ++shift+tab++ to move backwards to a previous placeholder. Note that the same placeholder may occur in multiple places, like the `State` placeholder for the capsule code template which occurs both in the state definition and as a state reference in the initial transition. All occurrences of a placeholder are updated simultaneously when you replace the variable with a string.
 
 ![](images/code-template-variables.png)
 
 Note that code templates are also available in some C++ code snippets (e.g. `rt::decl` and `rt::impl`) and can help you insert pieces of C++ code that are commonly used in Art applications.
+
+Learn more about code templates in the [Visual Studio Code documentation](https://code.visualstudio.com/docs/editing/userdefinedsnippets).
 
 * **References** are references to existing Art elements, for example a state, event or capsule. All Art elements of the correct kind which are visible from the cursor position will be available. References may have a qualifier if necessary, for example when referencing an entry point.
 
