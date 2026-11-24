@@ -1,4 +1,4 @@
-You can use any text editor for editing Art files, but it's highly recommended to edit them in {$product.name$}. Thereby you will have access to features such as [syntax coloring](#syntax-coloring), [content assist](#content-assist), [reference navigation](#navigating-references) and semantic [validation](../validation.md).
+You can use any text editor for editing Art files, but it's highly recommended to edit them in {$product.name$}. Thereby you will have access to features such as [syntax coloring](#syntax-coloring), [content assist](#content-assist), [reference navigation](#navigating-references) and semantic [validation](../validation.md). You can also take advantage of [AI agents and coding assistants](../ai-agents.md) for editing Art files in {$product.name$}.
 
 ## Syntax Coloring
 {$product.name$} provides color themes that have been specifically designed for being used for editing Art files. Activate one of these color themes from **File - Preferences - Color Theme**.

@@ -1,0 +1,54 @@
+/**
+Expected RTSymmetricSignal void and RTOutSignal const RTTypedValue in both Base and Conjugate
+*/
+protocol ProtoX {
+    in  sayHello(`void*`);
+    out sayHello(`void*`);
+};
+
+capsule Top {    
+    part pingger: Ping, pongger: Pong;
+    connect pingger._portox with pongger._portox;
+
+    statemachine {
+        state S1;
+        initial -> S1;
+    };
+};
+
+capsule Ping {
+    service behavior port _portox: ProtoX;
+    statemachine {
+        state S1 {
+            ponged1: on _portox.sayHello
+            `
+                Log::out << "Ponged 1!" << Log::endl;
+                PASS();
+            `;        
+        };
+        initial -> S1 
+        `
+            Log::out << "Ping initial!" << Log::endl;
+            _portox.sayHello(nullptr).send();
+        `;
+    
+    };
+};
+
+capsule Pong {
+    service behavior port _portox~: ProtoX;
+    statemachine {
+        state S1{
+            pinged1: on _portox.sayHello
+            `
+                Log::out << "Pinged 1!" << Log::endl;
+                _portox.sayHello(nullptr).send();
+            `;        
+        };
+        initial -> S1 
+        `            
+             Log::out << "Pong initial !" << Log::endl;
+        `;
+    
+    };
+};
