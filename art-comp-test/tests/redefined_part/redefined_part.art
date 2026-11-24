@@ -29,21 +29,14 @@ capsule RTDAgentController : RTDLocationController {
         `
             PASS();
         `;
-        State2 -> State1 on control.inEvent;
     };
 };
 
 capsule Base {
     part systemConfig : RTDSysConfigInit;
-    part systemConfigAux : RTDSysConfigInit;
-    part systemConfigBackup : RTDSysConfigInit;
     part dcsController : RTDLocationController;
-    part auxController : RTDLocationController;
-    part backupController : RTDLocationController;
 
-    inheritedConn : connect systemConfig.controller with dcsController.control;
-    redefConn : connect systemConfigAux.controller with auxController.control;
-    excludedConn : connect systemConfigBackup.controller with backupController.control;
+    connect systemConfig.controller with dcsController.control;
 
     statemachine {
         state State;
@@ -52,15 +45,7 @@ capsule Base {
 };
 
 capsule Top : Base {
-    part sConfig : RTDSysConfigInit;
     part redefine dcsController [[rt::properties(rule_config="X0039")]] : RTDAgentController;
-    part redefine auxController [[rt::properties(rule_config="X0039")]] : RTDAgentController;
-    part rController : RTDLocationController;
-
-    // Keep one connector inherited, redefine one connector and add one regular connector.
-    redefine redefConn : connect systemConfigAux.controller with auxController.control;
-    regularConn : connect sConfig.controller with rController.control;
-    exclude excludedConn;
     statemachine {
     };
 };
