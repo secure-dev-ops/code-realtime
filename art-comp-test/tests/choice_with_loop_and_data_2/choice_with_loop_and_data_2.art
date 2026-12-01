@@ -19,16 +19,16 @@ capsule Top {
     connect sender.p with p;
     statemachine {
         state S, T;
-        choice A, B;
+        choice a, b;
         initial -> S;
-        S -> A on p.inEvent;
-        A -> B when `*rtdata > 2000`;
-        ba: B -> A when `*rtdata > 2500`;
-        A -> T
+        S -> a on p.inEvent;
+        a -> b when `*rtdata > 2000`;
+        ba: b -> a when `*rtdata > 2500`;
+        a -> T
         `
-            FAIL("A -> T should not be executed");
+            FAIL("a -> T should not be executed");
         `;
-        bt: B -> T
+        bt: b -> T
         `
             ASSERT(*rtdata == 2008, "int data must be 2008");
             PASS();
