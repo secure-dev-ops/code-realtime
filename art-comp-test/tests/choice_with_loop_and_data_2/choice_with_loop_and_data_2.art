@@ -1,0 +1,37 @@
+protocol PROTO {
+    in inEvent(`int`);
+    out outEvent(`int`);
+};
+
+capsule Sender {
+    service behavior port p~ : PROTO;
+    statemachine {
+        state State;
+        initial -> State
+        `
+            p.inEvent(2008).send();
+        `;
+    };
+};
+capsule Top {
+    part sender : Sender;
+    behavior port p : PROTO;
+    connect sender.p with p;
+    statemachine {
+        state S, T;
+        choice A, B;
+        initial -> S;
+        S -> A on p.inEvent;
+        A -> B when `*rtdata > 2000`;
+        ba: B -> A when `*rtdata > 2500`;
+        A -> T
+        `
+            FAIL("A -> T should not be executed");
+        `;
+        bt: B -> T
+        `
+            ASSERT(*rtdata == 2008, "int data must be 2008");
+            PASS();
+        `;
+    };
+};
