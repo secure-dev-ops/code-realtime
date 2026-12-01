@@ -1,0 +1,56 @@
+protocol PROTO {
+    [[rt::header_preface]]
+    `
+        #include "RTType_CdFileNameMapping.h"
+    `
+    in inEvent(`CdFileNameMapping`);
+    out outEvent(`CdFileNameMapping`);
+};
+
+capsule Sender {
+    service behavior port p~ : PROTO;
+    statemachine {
+        state State;
+        initial -> State
+        `
+            p.inEvent(CdFileNameMapping()).send();
+        `;
+    };
+};
+
+
+capsule Top
+{
+    [[rt::decl]]
+    `
+        int i = 0;
+    `
+    part sender : Sender;
+    behavior port p : PROTO;
+    connect sender.p with p;
+    statemachine {
+        initial -> TOP.ep;
+        state TOP {
+            state WaitForFile;
+            state Idle {
+                entry
+                `
+                    PASS();
+                `;
+            };
+            entrypoint ep;
+            ep -> WaitForFile;
+            WaitForFile -> isAllRead_2 on p.inEvent
+            `
+                i = 0;
+                std::cout << "Number is " << rtdata->x << std::endl;
+            `;
+            choice isAllRead_2;
+            false: isAllRead_2 -> isAllRead_2
+            `
+                std::cout << i++ << std::endl;
+            `;
+            isAllRead_2 -> Idle when `i == rtdata->x`;
+        };
+    };
+};
