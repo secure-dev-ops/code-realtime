@@ -1,0 +1,37 @@
+protocol PROTO {
+    in inEvent(`int`);
+    out outEvent(`int`);
+};
+
+capsule Sender {
+    service behavior port p~ : PROTO;
+    statemachine {
+        state State;
+        initial -> State
+        `
+            p.inEvent(1159).send();
+        `;
+    };
+};
+capsule Top {
+    part sender : Sender;
+    behavior port p : PROTO;
+    connect sender.p with p;
+    statemachine {
+        state S, T;
+        choice a, b;
+        initial -> S;
+        inA: S -> a on p.inEvent;
+        ab: a -> b when `*rtdata > 2000`;
+        outA: a -> T
+        `
+            ASSERT(*rtdata == 1159, "int data must be 1159");
+            PASS();
+        `;
+        ba: b -> a when `*rtdata > 2500`;
+        outB: b -> T
+        `
+            FAIL("b should not be entered since 1159 > 2000 is false");
+        `;
+    };
+};
