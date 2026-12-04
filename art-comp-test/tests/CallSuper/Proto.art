@@ -1,0 +1,5 @@
+protocol Proto {
+    in clean();
+    in add();
+};
+

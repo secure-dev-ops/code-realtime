@@ -1,0 +1,4 @@
+capsule CCCap :CCBaseCaps {
+    statemachine {
+    };
+};

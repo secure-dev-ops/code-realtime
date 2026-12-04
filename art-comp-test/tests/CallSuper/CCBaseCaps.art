@@ -1,0 +1,16 @@
+capsule CCBaseCaps {
+    service behavior port funcPort : Proto;
+    statemachine {
+        state State1 {
+            entrypoint entryPoint_0;
+            t1: on funcPort.clean[ `
+            //1
+                PASS();
+                return false;
+            `] ;
+            
+        };
+        // Initial transition
+        initial  ->  State1.entryPoint_0;
+    };
+};

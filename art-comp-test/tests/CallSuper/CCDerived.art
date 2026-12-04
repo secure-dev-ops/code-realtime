@@ -1,0 +1,18 @@
+capsule CCDerived :CCCap {
+    service behavior port redefine funcPort : Proto;
+    statemachine {
+        state redefine State1 {
+            redefine t1 : on funcPort.add[ `
+             //2
+                return true;
+            `],funcPort.clean[ `
+            //clean
+                return CALLSUPER;
+            `],funcPort.*[ `
+            //a
+                return true;
+            `]
+            ;
+        };
+    };
+};
