@@ -1,4 +1,4 @@
-capsule CCDerived :CCCap {
+capsule Top :CCCap {
     service behavior port redefine funcPort : Proto;
     statemachine {
         state redefine State1 {
@@ -10,7 +10,7 @@ capsule CCDerived :CCCap {
                 return CALLSUPER;
             `],funcPort.*[ `
             //a
-                return true;
+                return CALLSUPER;
             `]
             ;
         };

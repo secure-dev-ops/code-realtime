@@ -5,8 +5,7 @@ capsule CCBaseCaps {
             entrypoint entryPoint_0;
             t1: on funcPort.clean[ `
             //1
-                PASS();
-                return false;
+                return true;
             `] ;
             
         };
