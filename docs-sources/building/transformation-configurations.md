@@ -98,7 +98,39 @@ In the form-based TC editor custom properties are not shown, but a hyperlink **M
 ![](images/more_properties.png)
 
 !!! note
-    The **More Properties** hyperlink is also useful for navigating to TC properties which the form-based TC editor doesn't (yet) support, for example the [threads](#threads) property.
+    The **More Properties** hyperlink is also useful for navigating to TC properties which the form-based TC editor doesn't (yet) support.
+
+## Transformation Configuration Variables
+A TC can be more dynamic, and useful in different contexts, if it uses variables instead of hard-coded values. Variables are either expanded by the code or make file generator, or by the make tool. All variables have the syntax `${VAR}` where `VAR` is the name of a variable.
+
+!!! note
+    TC properties may also refer to make file variables defined in the TargetRTS [libset](../target-rts/index.md#libset) folder. These variables have the syntax `$(VAR)`, for example `$(DEBUG_TAG)`.
+
+### Environment Variables
+A variable `${ENV}`, where `ENV` is an environment variable, can be used to substitute arbitrary strings in a TC. You can use environment variables in many TC properties, for example [inclusionPaths](#inclusionpaths) or [targetRTSLocation](#targetrtslocation). When possible, the environment variable is expanded by the make tool. This happens for [inclusionPaths](#inclusionpaths) and other properties whose values appear inside the generated make file. However, some properties, such as [targetRTSLocation](#targetrtslocation), are instead expanded by the make file generator, and others are expanded by the code generator.
+
+You can use environment variables in JavaScript constants or variables and manipulate them as strings. They will not be expanded until they are actually used as the value of a TC property that supports environment variables. For example:
+
+```json
+const targetRTSLoc = '${TARGET_BASE}/targetRTS';
+tc.customVar = targetRTSLoc; // Does not expand here; customVar == '${TARGET_BASE}/targetRTS'
+tc.targetRTSLocation = targetRTSLoc; // Expands here to an absolute path when read by the make file generator
+```
+
+Environment variables that are expanded by the make tool must follow the rules for how the make tool supports this. For example, some make tools (e.g. nmake) require environment variable names to be in all uppercase. If you use such a make tool and have set an environment variable `workspace_loc`, you therefore need to refer to it in uppercase `${WORKSPACE_LOC}` in the TC.
+
+### Workspace Related Variables
+When you have opened a workspace file (`.code-workspace`) in {$product.name$} it's possible to use a few variables in a TC for constructing workspace-relative paths:
+
+* `${workspaceFileDir}` This variable expands to the full path of the directory where the workspace file is located. It can be used in TC properties where the value is a path or a list of paths, for example [inclusionPaths](#inclusionpaths), [targetFolder](#targetfolder), [compileArguments](#compilearguments) or [linkArguments](#linkarguments).
+
+```json
+tc.inclusionPaths = ['${workspaceFileDir}/include'];
+```
+
+* `${workspaceFolder:WF}` where `WF` is the name of a workspace folder. This is a standard [Visual Studio Code variable](https://code.visualstudio.com/docs/reference/variables-reference) which expands to the full path of a workspace folder. It can currently only be used in the [prerequisites](#prerequisites) TC property to specify the location of a TC file in another workspace folder. It's possible to abbreviate this property as `${ws}`.
+
+If you build a TC from the command-line with the Art Compiler you must specify the [`--ws`](art-compiler.md#ws) option if the TC uses any workspace related variables.
 
 ## Transformation Configuration Prerequisites
 A TC can either build a library or an executable. This is controlled by the [topCapsule](#topcapsule) property. If this property is set the TC will build an executable, otherwise it will build a library. To ensure that a library gets built before an executable that links with it, you can set the [prerequisites](#prerequisites) property of the executable TC to reference the library TC. Doing so will also cause the executable to link with the library automatically (i.e. you then don't need to manually set-up necessary preprocessor include paths or linker paths using other TC properties).
@@ -282,7 +314,7 @@ tc.inclusionPaths = ["/libs/myLib1/includes", "/libs/myLib2/includes"];
 
 Note that you don't need to add inclusion paths for target folders of prerequisite TCs. They are added automatically by the make file generator. You also don't need to explicitly add the workspace folder, or any of its subfolders, that contain C++ header files that your application uses. Such folders are also automatically added by the make file generator (see [this chapter](build-cpp-files.md)).
 
-Inclusion paths may contain environment variables, to be expanded by the make tool. Note that some make tools (e.g. nmake) convert such environment variables to upper case.
+Inclusion paths may contain [environment variables](#environment-variables), to be expanded by the make tool. Note that some make tools (e.g. nmake) convert such environment variables to upper case.
 
 ``` js
 tc.inclusionPaths = ["${WORKSPACE_LOC}/includes"];
@@ -314,10 +346,10 @@ tc.makeArguments = '-s'; // Silent make (do not print build commands to the term
 Specifies which make command to use for processing the generated make file. By default the make command is `$defaultMakeCommand` which gets its value from which TargetRTS configuration that is used.
 
 ### precompiledLibrary
-This property can be set to the location of a library file that has been precompiled. A TC which has this property set is a [precompiled library TC](#precompiled-library), and will not be built or cleaned when a TC that has it as a prequisite is built or cleaned. The path to the library file can either be absolute, or relative to the location of the TC file that has the property set. It's possible to use environment variables in the path. Such environment variables are expanded by the make tool.
+This property can be set to the location of a library file that has been precompiled. A TC which has this property set is a [precompiled library TC](#precompiled-library), and will not be built or cleaned when a TC that has it as a prequisite is built or cleaned. The path to the library file can either be absolute, or relative to the location of the TC file that has the property set. It's possible to use [environment variables](#environment-variables) in the path. Such environment variables are expanded by the make tool.
 
 ``` js
-tc.precompiledLibrary = "$(LIB_LOCATION)/mylib.a";
+tc.precompiledLibrary = "${LIB_LOCATION}/mylib.a";
 ```
 
 Note that the library file specified by this property must exist when building a TC that has the precompiled library TC as its prerequisite; otherwise an error will be reported by the linker.
@@ -331,13 +363,13 @@ tc.prerequisites = ["../MyLibrary/lib.tcjs"];
 
 Prerequisite TCs can either be specified using absolute or relative paths. Relative paths are resolved against the location of the TC that has the property set.
 
-You can also use the predefined variable `${workspaceFolder}` (may be abbreviated as `${ws}`) in prerequisite paths. This is often useful as it makes it possible to reference a prerequisite TC based on another workspace folder, regardless of where in the file system it's located. For example:
+You can also use the [variable](#workspace-related-variables) `${workspaceFolder}` in prerequisite paths. This is often useful as it makes it possible to reference a prerequisite TC based on another workspace folder, regardless of where in the file system it's located. For example:
 
 ``` js
 tc.prerequisites = ["${workspaceFolder:MyLibrary}/lib.tcjs"]; 
 ```
 
-Note that use of workspace-relative paths requires setting the [-ws](art-compiler.md#ws) option for the Art Compiler.
+Note that use of [workspace-relative paths](#workspace-related-variables) requires setting the [-ws](art-compiler.md#ws) option for the Art Compiler.
 
 For more information about this property see [Transformation Configuration Prerequisites](#transformation-configuration-prerequisites).
 

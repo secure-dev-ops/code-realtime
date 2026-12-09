@@ -106,7 +106,7 @@ The TC specified by this option corresponds to the [active](transformation-confi
 Use this option to print the version of the Art Compiler. This version is the same as is used for the {$product.name$} extension and can also be seen in the file `CHANGELOG.md` in the {$product.name$} installation folder. If this option is passed, all other options are ignored.
 
 ### ws
-Specifies a workspace file (`.code-workspace`) which will be used for resolving paths that are relative to the workspace. It's optional to use this option and it only needs to be set if any of the built TCs contain workspace-relative paths. Such paths can for example be used in [prerequisites](transformation-configurations.md#prerequisites).
+Specifies a workspace file (`.code-workspace`) which will be used for resolving paths that are relative to the workspace. It's optional to use this option and it only needs to be set if any of the built TCs contain workspace-relative paths (using [workspace related variables](transformation-configurations.md#workspace-related-variables)). Such paths can for example be used in [prerequisites](transformation-configurations.md#prerequisites).
 
 ```
 --ws C:/art-comp-test/validation.code-workspace

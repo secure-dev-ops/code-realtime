@@ -63,7 +63,7 @@ Depending on the location of the syntax error(s) some contents of the diagram ma
 !!! important
     It's strongly recommended that you fix syntax errors in an Art file before working with a diagram opened from that Art file.
 
-The diagram may also show errors or warnings for other reasons. For example, [layout validation](#layout-validation), [logical layout errors](#logical-layout-errors), [graphical ambiguities](#graphical-ambiguities) or [Art validation](../validation.md#problem-reporting) may all report problems on a diagram. Even if these problems also should be fixed, they are less severe than Art file syntax errors, and it's safe to keep working in an open diagram that shows these types of problems.
+The diagram may also show errors or warnings for other reasons. For example, [layout validation](#layout-validation), [graphical ambiguities](#graphical-ambiguities) or [Art validation](../validation.md#problem-reporting) may all report problems on a diagram. Even if these problems also should be fixed, they are less severe than Art file syntax errors, and it's safe to keep working in an open diagram that shows these types of problems.
 
 ## Automatic vs Manual Layout
 By default diagrams are rendered using automatic layout. This means that all symbols are automatically positioned, with default sizes, and lines between symbols are routed in a direct way without bendpoints (in most cases). Text labels of symbols and lines are also automatically positioned. The main benefit with automatic layout is that you don't need to spend time manually creating and maintaining the layout, something that can be rather time consuming, especially for big diagrams. However, automatic layout also has its drawbacks and limitations:
@@ -184,26 +184,7 @@ Layout warnings are only shown for diagrams while they are open. Pay attention t
 
 ![](images/layout_warnings.png)
 
-Layout problems reported in a layout file are typically caused by incorrect references to Art elements. But there are also other kinds of layout problems that are detected when a diagram is opened:
-
-- [Logical errors in diagram layout values](#logical-layout-errors) (coordinates, sizes etc) which prevent the editor to apply the layout, and where the default layout will be used instead.
-- [Graphical ambiguities](#graphical-ambiguities) where the diagram layout does not match the semantics of the Art elements.
-
-These types of layout validation problems are described below.
-
-#### Logical Layout Errors
-The values specified in a layout file for coordinates, sizes etc. may contain logical errors. Examples of such errors are:
-
-- the size of a container symbol is not big enough to contain all its contained symbols
-- the location of a symbol, label or line bendpoint is outside the boundaries of the container symbol
-
-When such a logical layout error is detected for a symbol, line or label it will revert to use its default layout. For a label this means a default location near the symbol or line to which it belongs. For a symbol the default layout means a small size, and a position that is determined by the automatic layout algoritm. And for a line a default layout means a straight line without any bendpoints. 
-
-To help you detect when a logical layout error makes a symbol, label or line revert to its default layout, the editor shows a warning for it. It's not possible to directly navigate to the place in the layout file where the faulty layout is specified, but the tooltip of the warning shows the fully qualified name of the element so you can search and find its layout in the layout file.
-
-Here is an example of a warning caused by a logical layout error:
-
-![](images/logical_layout_errors.png)
+Layout problems reported in a layout file are typically caused by incorrect references to Art elements. But there can also be [graphical ambiguities](#graphical-ambiguities) where the diagram layout does not match the semantics of the Art elements.
 
 #### Graphical Ambiguities
 With manual layout it's possible that a symbol in a state diagram shows up inside the symbol of a composite state, even if the corresponding Art element is not nested within that state. The diagram editor will detect such graphical ambiguities and show a warning to avoid that the diagram is misinterpreted. The warning is placed both on the composite state symbol and the symbol that appears inside it. Here is an example:
