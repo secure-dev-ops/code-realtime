@@ -1,0 +1,23 @@
+protocol PROTO {
+    [[rt::header_preface]]
+    `
+        #include "RTType_MyClass.h"
+    `
+    in event1(`MyClass`);
+    out event2(`MyClass`);
+};
+
+capsule Top {
+    [[rt::impl_preface]]
+    `
+        #include "RTType_MyClass.h"
+    `
+    statemachine {
+        state A;
+        initial -> A
+        `
+            MyClass m;
+            PASS();
+        `;
+    };
+};
