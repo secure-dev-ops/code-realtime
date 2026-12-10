@@ -1,0 +1,70 @@
+protocol Proto1 {
+    in ine1();
+    out oe1();
+};
+
+protocol Proto2 {
+    out oe2();
+};
+
+protocol ProtoExclude {
+    in event1();
+};
+
+capsule B0 {
+    behavior port localOut : Proto1;
+    behavior port localIn~ : Proto1;
+    behavior port proto2 [[rt::properties(rule_config="X0039")]] : Proto2;
+    connect localOut with localIn;
+    statemachine {
+        state State1;
+        initial -> State1;
+    };
+};
+
+capsule B1 [[rt::properties(rule_config="X0039")]] : B0 {
+    service behavior port pEx : ProtoExclude;
+    statemachine {
+    };
+};
+
+protocol ProtoTop {
+    in ine_top();
+    out oe_top();
+};
+
+capsule C [[rt::properties(rule_config="X0039")]] : B1 {
+    service behavior port protoTop~ : ProtoTop;
+    port exclude pEx;
+    statemachine {
+        state SC {
+            entry
+            `
+                Log::out << "Enter SC" << Log::endl;
+            `;
+        };
+        state Done;
+        t1_1: State1 -> SC on protoTop.oe_top
+        `
+            localOut.oe1().send();
+        `;
+        t1: SC -> Done on localIn.oe1
+        `
+            Log::out << "To Done" << Log::endl;
+            PASS();
+        `;
+    };
+};
+
+capsule Top {
+    behavior port protoTop : ProtoTop;
+    fixed part c : C;
+    connect protoTop with c.protoTop;
+    statemachine {
+        state State1;
+        initial -> State1
+        `
+            protoTop.oe_top().send();
+        `;
+    };
+};

@@ -1,0 +1,54 @@
+=====================================================
+ModelRT
+=====================================================
+B0::rtg_ports
+    localOut, 1
+    localIn, 2
+    proto2, 3
+
+B1::rtg_ports
+    pEx, 4, relay
+    localOut, 1
+    localIn, 2
+    proto2, 3
+rtg_relays
+    pEx
+
+C::rtg_ports
+    pEx, 4, relay, exclude, RTOffsetOf( C, B1::pEx )
+    protoTop, 5, relay
+    localOut, 1
+    localIn, 2
+    proto2, 3
+rtg_relays
+    pEx
+    protoTop
+
+=====================================================
+CodeRT
+=====================================================
+B0::rtg_ports
+    localOut, 1
+    localIn, 2
+    proto2, 3
+
+B1::rtg_ports
+    pEx, 1, relay
+    localOut, 2
+    localIn, 3
+    proto2, 4
+rtg_relays
+    pEx
+
+C::rtg_ports[]
+    protoTop, 1, relay
+    missing ---> pEx, 2, relay, exclude <--- generated only when 'service behavior port exclude'
+    localOut, 3
+    localIn, 4
+    proto2, 5
+rtg_relays
+    protoTop
+    pEx
+
+
+order of ports???
