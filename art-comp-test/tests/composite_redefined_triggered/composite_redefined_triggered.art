@@ -1,0 +1,86 @@
+protocol MotorInfo {
+    in position(`float`);
+};
+
+protocol Exceptions {
+    in userError();
+};
+
+capsule Sender {
+    service behavior port motor~ : MotorInfo;
+    service behavior port error~ : Exceptions;
+    statemachine {
+        state State1;
+        initial -> State1
+        `
+            motor.position(14.0).send();
+        `;
+    };
+};
+capsule Brewer {
+    service behavior port motor : MotorInfo;
+    service behavior port exception : Exceptions;
+    statemachine {
+        initial -> Moving.enter1;
+        state Moving {
+            entrypoint enter1;
+            enter1 -> GetStartPos.entry1;
+            state GetStartPos {
+                entrypoint entry1 [[rt::properties(rule_config="X0041")]];
+                exitpoint exp;
+                entrypoint entryPoint_0_1;
+                entrypoint entryPoint_0;
+                onPos: entryPoint_0_1 -> exp on motor.position;
+                dummy: entryPoint_0 -> exp on exception.userError [`return(false);`];
+            };
+            state Move2BlockPos {
+                entrypoint enp;
+            };
+            onPosition_1: GetStartPos.exp -> Move2BlockPos.enp
+            `
+                int m_nCnt = 1;
+                float m_fStartPos = *static_cast<float*>(const_cast<void*>(rtdata));
+                FAIL("Move2Block is excluded, OnPosition_1 should not be executed");
+            `;
+        };
+    };
+};
+capsule Brewer20 : Brewer {
+    statemachine {
+        state redefine Moving {
+            state exclude Move2BlockPos;
+            state State1, State2;
+            state redefine GetStartPos [[rt::properties(rule_config="X0041")]] {
+                entrypoint entry2;
+            };
+            onPos: [[rt::properties(rule_config="X4001")]] GetStartPos.exp -> needMove on motor.position
+            `
+                float m_fStartPos = *rtdata;
+            `;
+            choice needMove;
+            transition_0_2: needMove -> State1 when
+            `
+                return(*rtdata > 4);
+            `
+            `
+                PASS();
+            `
+            ;
+            false_2: needMove -> State2
+            `
+                float m_xfLastMotPos = *rtdata;
+                FAIL("Should not be executed since *rtdata > 4");
+            `;
+        };
+    };
+};
+capsule Top {
+    part sender : Sender;
+    part receiver : Brewer20;
+    connect sender.motor with receiver.motor;
+    connect sender.error with receiver.exception;
+    statemachine {
+        state State;
+        initial -> State;
+    };
+};
